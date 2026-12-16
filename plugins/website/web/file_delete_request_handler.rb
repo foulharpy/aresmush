@@ -6,19 +6,23 @@ module AresMUSH
     class FileDeleteRequestHandler
       def handle(request)
         enactor = request.enactor
-        name = request.args['name']
-        folder = request.args['folder']
+        name = Website.sanitize_filename(request.args['name'])
+        folder = Website.sanitize_filename(request.args['folder'])
         
         error = Website.check_login(request)
         return error if error
         
         request.log_request
         
-        if (!Website.can_edit_wiki_file?(enactor, folder))
-          return { error: t('dispatcher.not_allowed') }
+        if (name.blank? || folder.blank?)
+          return { error: t('webportal.missing_required_fields', :fields => "name and folder") }
         end
         
-        path = File.join(AresMUSH.website_uploads_path, folder, name)
+        if (!Website.can_edit_wiki_file?(enactor, folder))
+          return { error: t('webportal.no_folder_permissions') }
+        end
+        
+        path = Website.build_uploads_path(folder, name)
         
         if (!File.exist?(path))
           return { error: t('webportal.not_found') }

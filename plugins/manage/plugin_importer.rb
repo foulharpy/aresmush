@@ -22,8 +22,13 @@ module AresMUSH
         if (Dir.exist?(@tmp_dir))
           FileUtils.rm_rf @tmp_dir
          end
-        `git clone #{@github_url} #{@source_dir}`
-  
+         
+         if (@github_url !~ /\Ahttps:\/\/github\.com\/[\w.-]+\/[\w.-]+\z/ )
+           raise "ERROR! URL must be a GitHub URL."
+         end
+
+         # The -- isn't strictly necessary here but guards git against parsing a malicious URL as a clone option
+         system('git', 'clone', '--', @github_url, @source_dir)
   
         if (!Dir.exist?(@source_dir))
           raise "ERROR! Directory #{@source_dir} not found."
@@ -32,7 +37,7 @@ module AresMUSH
         existing = import_plugin
         if (existing)
           Global.logger.info "Plugin previously installed - skipping game directory."
-          Global.logger.info "If want to overwrite your configuration, you'll have to copy the game/config files manually from #{@source_dir} to your aresmush/game directory."
+          Global.logger.info "If you want to overwrite your configuration, you'll have to copy the game files manually from #{@source_dir} to your aresmush/game directory."
         else
           import_game
         end
@@ -110,6 +115,7 @@ module AresMUSH
           FileUtils.cp_r(f, dest_path)
         end
       end
+      
       
       def update_extras
         Manage.add_extra_plugin_to_config(self.plugin_name)

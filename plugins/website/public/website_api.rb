@@ -30,13 +30,16 @@ module AresMUSH
     end
     
     def self.avatar_info(char)
+      return {} if !char
       {
-        name: char.name,
-        nick: char.nick,
-        icon: Website.icon_for_char(char)
+        "name" => char.name,
+        "nick" => char.nick,
+        "icon" => Website.icon_for_char(char),
+        "classes" => Website::Hooks.custom_icon_classes(char) || ""
       }
     end
     
+    # NOTE: Should generally only be used in the context of avatar_info
     def self.icon_for_char(char)
       if (char)
         icon = char.profile_icon
@@ -48,11 +51,6 @@ module AresMUSH
       end
         
       icon.blank? ? nil : icon
-    end
-    
-    def self.icon_for_name(name)
-      char = Character.find_one_by_name(name)
-      Website.icon_for_char(char)
     end
     
     def self.web_char_marker
@@ -85,6 +83,10 @@ module AresMUSH
           ContentTag.create(name: t, content_type: type, content_id: id)
         end
       end
+    end
+    
+    def self.check_api_key(key)
+      Website.engine_api_keys.include?(key)
     end
   end
 end

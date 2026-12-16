@@ -124,7 +124,7 @@ module AresMUSH
                       location: s.location,
                       content_warning: s.content_warning,
                       icdate: s.icdate,
-                      participants: s.participants.to_a.sort_by { |p| p.name }.map { |p| { name: p.name, id: p.id, icon: Website.icon_for_char(p) }},
+                      participants: s.participants.to_a.sort_by { |p| p.name }.map { |p| { name: p.name, id: p.id, avatar: Website.avatar_info(p) }},
                       scene_type: s.scene_type ? s.scene_type.titlecase : 'unknown',
                       scene_pacing: s.scene_pacing
       
@@ -155,5 +155,16 @@ module AresMUSH
       Scenes.new_scene_activity(scene, :status_changed, nil)
     end
     
+    def self.scene_stats()
+      data = {
+        total_scenes: Scene.all.count,
+        scenes_by_pacing: {}
+      }
+      Scene.all.map { |s| s.scene_pacing }.group_by { |s| s }.each do |k, v|
+        data[:scenes_by_pacing][k] = v.count
+      end
+      
+      data
+    end
   end
 end

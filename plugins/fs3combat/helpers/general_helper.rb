@@ -108,8 +108,16 @@ module AresMUSH
       end
     end
     
+    def self.combatant_type_names
+      FS3Combat.combatant_types.keys
+    end
+    
+    def self.is_valid_combatant_type?(name)
+      !!FS3Combat.combatant_types.select { |k, v| k.upcase == name.upcase }.first
+    end
+    
     def self.combatant_type_stat(type, stat)
-      type_config = FS3Combat.combatant_types[type]
+      type_config = FS3Combat.combatant_types.select { |k, v| k.upcase == type.upcase }.map { |k, v| v }.first
       type_config[stat]
     end
     
@@ -258,7 +266,7 @@ module AresMUSH
         id: combat.id,
         organizer: combat.organizer.name,
         can_manage: can_manage,
-        combatant_types: FS3Combat.combatant_types.keys,
+        combatant_types: FS3Combat.combatant_type_names,
         teams: teams,
         in_combat: viewer_in_combat,
         messages: Website.format_markdown_for_html(combat.messages.join("\n")),
@@ -282,6 +290,8 @@ module AresMUSH
         damage: FS3Combat.damage_list_web_data(combatant.associated_model, false),
         damage_mod: combatant.total_damage_mod.floor,
         vehicle: combatant.vehicle ? "#{combatant.vehicle.name} #{combatant.piloting ? 'Pilot' : 'Passenger'}" : "" ,
+        vehicle_damage: combatant.vehicle ? FS3Combat.damage_list_web_data(combatant.vehicle, false) : [],
+        vehicle_damage_mod: combatant.vehicle ? combatant.vehicle.total_damage_mod.floor : 0,
         mount: combatant.mount_type,
         stance: combatant.stance,
         action: combatant.action ? combatant.action.print_action_short : "",

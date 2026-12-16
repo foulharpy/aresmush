@@ -3,8 +3,8 @@ module AresMUSH
     class GetFileRequestHandler
       def handle(request)
         enactor = request.enactor
-        name = request.args['name']
-        folder = request.args['folder']
+        name = Website.sanitize_filename(request.args['name'])
+        folder = Website.sanitize_filename(request.args['folder'])
         edit_mode = (request.args['edit_mode'] || "").to_bool
         
         error = Website.check_login(request, true)
@@ -16,7 +16,7 @@ module AresMUSH
         
         path = File.join(folder, name)
         
-        if (!File.exist?( File.join(AresMUSH.website_uploads_path, path)))
+        if (!File.exist?( Website.build_uploads_path(folder, name)))
           return { error: t('webportal.not_found') }
         end
         
@@ -24,7 +24,7 @@ module AresMUSH
         if (file_meta && file_meta.uploaded_by)
           uploaded_by = {
               name: file_meta.author_name,
-              icon: Website.icon_for_char(uploaded_by)
+              avatar: Website.avatar_info(file_meta.uploaded_by)
             }
         else
           uploaded_by = nil

@@ -11,7 +11,6 @@ module AresMUSH
     end
     
     def self.init_plugin
-      Login.blacklist = nil
     end
     
     def self.get_cmd_handler(client, cmd, enactor)
@@ -32,7 +31,7 @@ module AresMUSH
       when "boot"
         return BootCmd
       when "connect"
-        if (cmd.args && cmd.args.start_with?("guest"))
+        if Login.is_guest_connect?(client, cmd)
           return TourCmd
         else
           return ConnectCmd
@@ -100,9 +99,11 @@ module AresMUSH
       when "tos"
         case cmd.switch
         when "agree"
-          return TosCmd
+          return TosAgreeCmd
         when "reset"
           return TosResetCmd
+        else
+          return TosCmd
         end
       when "tour"
         return TourCmd
@@ -110,14 +111,14 @@ module AresMUSH
         return WatchCmd
       end
          
-      # Special check to allow 'c' to be used for tour or connect when not logged in.
-      if (!client.logged_in?)
-        if (cmd.args && (cmd.root_is?("c") || cmd.root_is?("co")))
-          if (cmd.args.start_with?("guest"))
-            return TourCmd
-          else
-            return ConnectCmd
-          end
+      # Special check to allow shortcuts to be used for tour or 
+      # connect when not logged in, while allowing those shortcuts
+      # for other things (like channels) when logged in
+      if Login.is_connect_shortcut?(client, cmd)
+        if Login.is_guest_connect?(client, cmd)
+          return TourCmd
+        else
+          return ConnectCmd
         end
       end
       nil
@@ -131,8 +132,6 @@ module AresMUSH
         return CharConnectedEventHandler
       when "CharDisconnectedEvent"
         return CharDisconnectedEventHandler
-      when "GameStartedEvent"
-        return GameStartedEventHandler
       when "CronEvent"
         return CronEventHandler
       when "RoleChangedEvent"
@@ -192,6 +191,6 @@ module AresMUSH
     def self.check_config
       validator = LoginConfigValidator.new
       validator.validate
-    end
+    end    
   end
 end

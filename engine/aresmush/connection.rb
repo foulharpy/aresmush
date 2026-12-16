@@ -12,7 +12,6 @@ module AresMUSH
       begin
         port, @ip_addr = Socket.unpack_sockaddr_in(get_peername)
       rescue Exception => e
-        Global.logger.warn "Could not decode IP address."
         @ip_addr = "0.0.0.0"
       end
       @connected_at = Time.now
@@ -23,6 +22,7 @@ module AresMUSH
 
       @negotiator.send_naws_request
       @negotiator.send_charset_request
+      @negotiator.send_mssp_avail
     end
 
     def ping
@@ -76,20 +76,27 @@ module AresMUSH
           data = "#{@input_buf}#{data}"
           @input_buf = ""
         end
-           
+
+        if (data.length > 16384)
+          # Excessively long string with no terminator yet - assume that something has gone wrong.
+          Global.logger.warn "Telnet buffer overflow for client #{self.client ? self.client.id : self.ip_addr} #{data.length}"
+          self.close_connection
+          return
+        end
+                   
         data_terminated = data.end_with?("\n") || data.end_with?("\r")
-         
+                  
         if (!data_terminated)
           if (!@input_buf)
             @input_buf = ""
           end
           @input_buf << data
-          
+                    
           if (@negotiator.is_control?(@input_buf))
             #telnet_debug(@input_buf, "RECV")
             @input_buf = @negotiator.handle_input(@input_buf)
           end
-         
+          
           return
         end
          
@@ -162,6 +169,7 @@ module AresMUSH
         42 => "CHARSET",
         31 => "NAWS",
         24 => "TTYPE",
+        70 => "MSSP",
         '\r'.ord => "CR",
         '\n'.ord => "LF",
         20 => "_"
@@ -172,10 +180,14 @@ module AresMUSH
       chars.each do |c|
         val = c.to_i
 
-        if (special[val])
-          txt = special[val]
-        else
-          txt = val.chr
+        begin
+          if (special[val])
+            txt = special[val]
+          else
+            txt = val.chr
+          end
+        rescue 
+          text = val
         end
 
         if (val == 0 || val == 255)
@@ -186,7 +198,7 @@ module AresMUSH
 
       end
 
-      puts "#{prefix} ---------------"
+      puts "\n#{prefix} ---------------"
       puts "#{part.inspect.strip}#{output.join(" ")}"
       
     end

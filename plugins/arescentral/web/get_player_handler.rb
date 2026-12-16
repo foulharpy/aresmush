@@ -54,15 +54,17 @@ module AresMUSH
            id: player.id,
            handle: player.handle ? player.handle.name : nil,
            name: player.name,
-           icon: Website.icon_for_char(player),
-           alts: player.alts.map { |a| {name: a.name, icon: Website.icon_for_char(a)} },
+           profile_image: Website.get_file_info(player.profile_image),
+           avatar: Website.avatar_info(player),
+           alts: player.alts.map { |a| {name: a.name, avatar: Website.avatar_info(a)} },
            can_manage: enactor && Profile.can_manage_char_profile?(enactor, player),
            achievements: achievements,
            admin_role_title: player.role_admin_note,
            profile: profile,
            rp_prefs: prefs,
            roles: roles,
-           siteinfo: (enactor && enactor.is_admin?) ? Login.build_web_site_info(player, enactor) : nil
+           siteinfo: (enactor && enactor.is_admin?) ? Login.build_web_site_info(player, enactor) : nil,
+           timezone: player.timezone
          }
        end
      end

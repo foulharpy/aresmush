@@ -9,7 +9,6 @@ module AresMUSH
         timezone = request.args['timezone']
         pw = request.args['confirm_password']
         unified_play_screen = (request.args['unified_play_screen'] || "").to_bool
-        editor = request.args['editor'] || "WYSIWYG"
 
         error = Website.check_login(request)
         return error if error
@@ -17,6 +16,7 @@ module AresMUSH
         Global.logger.debug "#{enactor.name} updating account info. New name: #{name}."
         
         if (!enactor.compare_password(pw))
+          enactor.update(login_failures: enactor.login_failures + 1)
           return { error: t('login.invalid_password') }
         end
         
@@ -58,11 +58,9 @@ module AresMUSH
         end
         
         enactor.update(alias: char_alias.blank? ? nil : char_alias)
-        enactor.update(website_editor: editor)
         
         AresCentral.alts(enactor).each do |alt|
           alt.update(unified_play_screen: unified_play_screen)
-          alt.update(website_editor: editor)
         end
         
         {

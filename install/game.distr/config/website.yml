@@ -25,7 +25,7 @@ website:
     route: home
   - title: Play
     menu:
-    - title: Create a Character
+    - title: Character Creation
       route: chargen
     - title: Pre-Made Characters
       route: roster
@@ -228,14 +228,6 @@ website:
   - ".png"
   - ".gif"
   - ".jpeg"
-  auto_wiki_export: true
-  wiki_export_cron:
-    day_of_week:
-    - Tue
-    hour:
-    - 4
-    minute:
-    - 37
   char_backup_cleanup_cron:
     hour:
     - 3
@@ -245,3 +237,7 @@ website:
     wiki: website
     website/archive: website/export
   hide_searchbox: true
+  public_wiki_folders:
+  - misc
+  default_public_folder: misc
+  permitted_hosts: []

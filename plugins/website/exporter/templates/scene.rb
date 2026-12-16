@@ -26,13 +26,21 @@ module AresMUSH
       end
       
       def related_scene_filename(related)
-        filename = FilenameSanitizer.sanitize(related.title)
+        filename = Website.sanitize_filename(related.title)
         clean_date = "#{related.icdate}".gsub("/", "-")
         "#{clean_date}-#{filename}.html"
       end
       
+      def avatar(char)
+        Website.avatar_info(char)
+      end
+      
       def icon(char)
-        Website.icon_for_char(char)
+        avatar(char)["icon"]
+      end
+      
+      def icon_classes(char)
+        avatar(char)["classes"]
       end
     end
   end
